@@ -43,3 +43,30 @@ def test_eval_naive_last_outputs_json(tmp_path: Path):
     assert "mae" in payload
     assert out.exists()
 
+
+def test_eval_seasonal_naive_outputs_json(tmp_path: Path):
+    out = tmp_path / "metrics_seasonal.json"
+    proc = _run_cli(
+        "eval",
+        "seasonal-naive",
+        "--dataset",
+        "catfish",
+        "--y-col",
+        "Total",
+        "--horizon",
+        "3",
+        "--step",
+        "3",
+        "--min-train-size",
+        "12",
+        "--season-length",
+        "12",
+        "--output",
+        str(out),
+    )
+    assert proc.returncode == 0
+    payload = json.loads(proc.stdout)
+    assert payload["model"] == "seasonal-naive"
+    assert payload["dataset"] == "catfish"
+    assert "mae" in payload
+    assert out.exists()
